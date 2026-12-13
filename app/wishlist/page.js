@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Shell from "../shell";
 import { SHOP } from "../../lib/shopify";
-import { getWishlist, saveWishlist, getProduct } from "../../lib/wishlist";
+import { getWishlist, saveWishlist, getProduct, showInAdmin } from "../../lib/wishlist";
 
 async function remove(form) {
   "use server";
@@ -14,7 +14,8 @@ const rupees = (paise) => "\u20B9" + (paise / 100).toLocaleString("en-IN");
 
 export default async function Wishlist({ searchParams }) {
   const { added, error } = await searchParams;
-  const { handles } = await getWishlist();
+  const { ownerId, handles, items } = await getWishlist();
+  await showInAdmin(ownerId, "wishlist_items", handles, items);
   const products = await Promise.all(handles.map(getProduct));
   return (
     <Shell active="/wishlist">
