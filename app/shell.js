@@ -1,5 +1,6 @@
 import { SHOP, customerQuery } from "../lib/shopify";
 import { ME } from "../lib/queries";
+import { saveViewed } from "../lib/viewed";
 import StoreHeader from "./store-header";
 import StoreFooter from "./store-footer";
 
@@ -16,6 +17,7 @@ const Icon = ({ name }) => (
 
 export default async function Shell({ active, children }) {
   const { customer } = await customerQuery(ME);
+  await saveViewed();
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ");
   const item = (href, text) => <a href={href} className={active === href ? "sub on" : "sub"}>{text}</a>;
   return (
