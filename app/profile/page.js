@@ -8,24 +8,34 @@ async function save(form) {
   const input = { firstName: String(form.get("firstName")), lastName: String(form.get("lastName")) };
   const { customerUpdate } = await customerQuery(UPDATE_PROFILE, { input });
   const error = customerUpdate.userErrors[0]?.message;
-  redirect(error ? `/profile?error=${encodeURIComponent(error)}` : "/profile?saved=1");
+  redirect(error ? `/profile?edit=1&error=${encodeURIComponent(error)}` : "/profile?saved=1");
 }
 
 export default async function Profile({ searchParams }) {
-  const { saved, error } = await searchParams;
+  const { saved, error, edit } = await searchParams;
   const { customer: c } = await customerQuery(PROFILE);
   return (
     <Shell active="/profile">
-      <h1>Profile</h1>
-      {saved && <div className="card">Profile saved.</div>}
-      {error && <div className="card err">{error}</div>}
-      <form action={save} className="card form">
-        <label>First name<input name="firstName" defaultValue={c.firstName || ""} /></label>
-        <label>Last name<input name="lastName" defaultValue={c.lastName || ""} /></label>
-        <p className="muted">Email: {c.emailAddress?.emailAddress || "Not added"}</p>
-        <p className="muted">Phone: {c.phoneNumber?.phoneNumber || "Not added"}</p>
-        <button className="btn solid">Save</button>
-      </form>
+      <div className="card panel">
+        {saved && <p className="delivered">Profile saved.</p>}
+        {error && <p className="err">{error}</p>}
+        <section>
+          <div className="title"><h2>Personal Information</h2>{edit ? <a href="/profile">Cancel</a> : <a href="/profile?edit=1">Edit</a>}</div>
+          <form action={save} className="fields">
+            <input name="firstName" aria-label="First name" placeholder="First name" defaultValue={c.firstName || ""} readOnly={!edit} />
+            <input name="lastName" aria-label="Last name" placeholder="Last name" defaultValue={c.lastName || ""} readOnly={!edit} />
+            {edit && <button className="btn solid">Save</button>}
+          </form>
+        </section>
+        <section>
+          <div className="title"><h2>Email Address</h2></div>
+          <div className="fields"><input aria-label="Email" readOnly value={c.emailAddress?.emailAddress || "Not added"} /></div>
+        </section>
+        <section>
+          <div className="title"><h2>Mobile Number</h2></div>
+          <div className="fields"><input aria-label="Mobile number" readOnly value={c.phoneNumber?.phoneNumber || "Not added"} /></div>
+        </section>
+      </div>
     </Shell>
   );
 }
