@@ -1,6 +1,7 @@
 import { SHOP, customerQuery } from "../lib/shopify";
 import { ME } from "../lib/queries";
-import { SHOP_GROUPS, LINKS } from "../lib/menu";
+import StoreHeader from "./store-header";
+import StoreFooter from "./store-footer";
 
 const ICONS = {
   orders: "M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4M12 11v10",
@@ -18,31 +19,7 @@ export default async function Shell({ active, children }) {
   const item = (href, text) => <a href={href} className={active === href ? "sub on" : "sub"}>{text}</a>;
   return (
     <>
-      <div className="announce">Handcrafted in Moradabad · Free shipping over ₹1499</div>
-      <header>
-        <a className="logo" href={SHOP}>Maverics</a>
-        <form className="search" action={`${SHOP}/search`}>
-          <input name="q" type="search" placeholder="Search for products" aria-label="Search products" />
-          <button className="btn solid">Search</button>
-        </form>
-        <a href="/orders">My Account</a>
-        <a href={`${SHOP}/cart`}>Cart</a>
-      </header>
-      <nav className="menu" aria-label="Store">
-        <a href={SHOP}>Home</a>
-        <details>
-          <summary>Shop ▾</summary>
-          <div className="mega">
-            {SHOP_GROUPS.map(([title, links]) => (
-              <div key={title}>
-                <strong>{title}</strong>
-                {links.map(([t, h]) => <a key={t} href={SHOP + h}>{t}</a>)}
-              </div>
-            ))}
-          </div>
-        </details>
-        {LINKS.map(([t, h]) => <a key={t} href={SHOP + h}>{t}</a>)}
-      </nav>
+      <StoreHeader />
       <div className="wrap">
         <aside>
           <div className="box hello">
@@ -66,6 +43,7 @@ export default async function Shell({ active, children }) {
         </aside>
         <main>{children}</main>
       </div>
+      <StoreFooter />
     </>
   );
 }

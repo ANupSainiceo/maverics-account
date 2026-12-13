@@ -3,9 +3,6 @@ body{margin:0;background:#F6F1E8;color:#2B2119;font-family:Jost,system-ui,sans-s
 a{color:#8A4B25}
 h1{font-family:Fraunces,serif;font-size:32px;margin:0}
 h2{font-size:20px;margin:0 0 12px}
-header{background:#2B2119;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-header a{color:#F6F1E8}
-header .logo{font-family:Fraunces,serif;font-size:28px;color:#E3BC6A;text-decoration:none}
 .wrap{max-width:1200px;margin:0 auto;padding:28px 20px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 aside{flex:1 1 260px;max-width:300px;display:flex;flex-direction:column;gap:16px}
 .box{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(43,33,25,.08)}
@@ -51,23 +48,7 @@ input,select{font:inherit;min-height:46px;padding:0 14px;border:1px solid #CDBB9
 .form label{display:flex;flex-direction:column;gap:4px}
 .form label.check{flex-direction:row;align-items:center;gap:8px}
 .login{max-width:420px;margin:15vh auto;padding:32px;background:#fff;border-radius:12px;display:flex;flex-direction:column;gap:14px;text-align:center}
-.announce{background:#8A4B25;color:#fff;text-align:center;padding:7px 12px;font-size:14px}
-header a{text-decoration:none;font-weight:500;white-space:nowrap}
-.search{flex:1;max-width:620px;display:flex;gap:8px;margin:0 auto}
-.search input{flex:1;width:0;border:0}
-.menu{position:relative;background:#fff;border-bottom:1px solid #EFE7D8;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 36px;padding:0 16px}
-.menu>a,summary{padding:13px 0;color:#2B2119;text-decoration:none;font-weight:500;cursor:pointer;list-style:none}
-summary::-webkit-details-marker{display:none}
-.menu a:hover,summary:hover{color:#8A4B25}
-.mega{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;box-shadow:0 12px 24px rgba(43,33,25,.15);padding:24px max(20px,calc(50% - 580px));display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;max-height:70vh;overflow:auto}
-.mega div{display:flex;flex-direction:column;gap:8px}
-.mega a{color:#4A3B2E;text-decoration:none}
 @media (max-width:860px){
-header{padding:12px 16px;flex-wrap:wrap;justify-content:flex-start}
-header .logo{margin-right:auto}
-.search{order:1;flex-basis:100%}
-.menu{gap:0 20px;justify-content:flex-start}
-.mega{grid-template-columns:1fr 1fr}
 .wrap{padding:16px 12px}
 aside{max-width:none;flex-basis:100%}
 .group .head{display:none}
