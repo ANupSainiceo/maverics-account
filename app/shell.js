@@ -1,5 +1,6 @@
 import { SHOP, customerQuery } from "../lib/shopify";
 import { ME } from "../lib/queries";
+import { SHOP_GROUPS, LINKS } from "../lib/menu";
 
 const ICONS = {
   orders: "M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4M12 11v10",
@@ -17,14 +18,38 @@ export default async function Shell({ active, children }) {
   const item = (href, text) => <a href={href} className={active === href ? "sub on" : "sub"}>{text}</a>;
   return (
     <>
-      <header><a className="logo" href={SHOP}>Maverics</a><a href={SHOP}>Continue shopping</a></header>
+      <div className="announce">Handcrafted in Moradabad · Free shipping over ₹1499</div>
+      <header>
+        <a className="logo" href={SHOP}>Maverics</a>
+        <form className="search" action={`${SHOP}/search`}>
+          <input name="q" type="search" placeholder="Search for products" aria-label="Search products" />
+          <button className="btn solid">Search</button>
+        </form>
+        <a href="/orders">My Account</a>
+        <a href={`${SHOP}/cart`}>Cart</a>
+      </header>
+      <nav className="menu" aria-label="Store">
+        <a href={SHOP}>Home</a>
+        <details>
+          <summary>Shop ▾</summary>
+          <div className="mega">
+            {SHOP_GROUPS.map(([title, links]) => (
+              <div key={title}>
+                <strong>{title}</strong>
+                {links.map(([t, h]) => <a key={t} href={SHOP + h}>{t}</a>)}
+              </div>
+            ))}
+          </div>
+        </details>
+        {LINKS.map(([t, h]) => <a key={t} href={SHOP + h}>{t}</a>)}
+      </nav>
       <div className="wrap">
         <aside>
           <div className="box hello">
             <span className="avatar">{(name || "M").charAt(0).toUpperCase()}</span>
             <div><span className="muted">Hello,</span><strong>{name || "Customer"}</strong></div>
           </div>
-          <nav className="box" aria-label="Account">
+          <nav className="box side" aria-label="Account">
             <a href="/orders" className={active === "/orders" ? "head on" : "head"}><Icon name="orders" />My Orders<span className="arrow">›</span></a>
             <div className="group">
               <span className="head"><Icon name="account" />Account Settings</span>
