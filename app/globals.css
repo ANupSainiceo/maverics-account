@@ -57,3 +57,10 @@ aside{max-width:none;flex-basis:100%}
 .head{padding:12px 18px}
 .panel{padding:18px}
 }
+
+.wish{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;border-top:1px solid #eee;padding-top:20px}
+.wish img,.wish .noimg{width:96px;height:96px;object-fit:cover;border-radius:8px;background:#f3f1ee}
+.wish div{display:flex;flex-direction:column;gap:6px}
+.wish a{color:inherit;text-decoration:none}
+@media(max-width:560px){.wish{grid-template-columns:72px minmax(0,1fr)}.wish img,.wish .noimg{width:72px;height:72px}.wish form{grid-column:2}}
+.hint{font-size:14px;color:#777;margin-top:8px!important}

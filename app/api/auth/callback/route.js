@@ -12,10 +12,11 @@ export async function GET(request) {
     const t = await exchangeCode(code, verifier);
     const claims = JSON.parse(Buffer.from(t.id_token.split(".")[1], "base64url").toString());
     if (claims.nonce !== request.cookies.get("nonce")?.value) return fail();
-    const res = NextResponse.redirect(`${APP_URL}/orders`);
+    const wish = request.cookies.get("pending_wish")?.value;
+    const res = NextResponse.redirect(wish ? `${APP_URL}/wishlist/add?product=${encodeURIComponent(wish)}` : `${APP_URL}/orders`);
     res.cookies.set("token", t.access_token, cookieOptions(t.expires_in));
     res.cookies.set("id_token", t.id_token, cookieOptions(60 * 60 * 24 * 30));
-    for (const c of ["verifier", "state", "nonce"]) res.cookies.delete(c);
+    for (const c of ["verifier", "state", "nonce", "pending_wish"]) res.cookies.delete(c);
     return res;
   } catch (e) {
     console.error(e);
