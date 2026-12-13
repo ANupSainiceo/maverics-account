@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Shell from "../shell";
 import { customerQuery } from "../../lib/shopify";
-import { PROFILE, UPDATE_PROFILE, UPDATE_PHONE } from "../../lib/queries";
+import { PROFILE, UPDATE_PROFILE, UPDATE_PHONE, SET_WISHLIST as SET_METAFIELDS } from "../../lib/queries";
 
 const EMAIL_URL = "https://shopify.com/67061776444/account/profile";
 
@@ -19,16 +19,22 @@ async function savePhone(form) {
   if (/^[6-9]\d{9}$/.test(phone)) phone = "+91" + phone;
   if (!/^\+[1-9]\d{7,14}$/.test(phone)) redirect(`/profile?phone=1&error=${encodeURIComponent("Enter a valid 10-digit mobile number.")}`);
   const { customer } = await customerQuery(PROFILE);
-  if (!customer.defaultAddress) redirect("/addresses");
-  const d = await customerQuery(UPDATE_PHONE, { addressId: customer.defaultAddress.id, address: { phoneNumber: phone } });
-  const error = d.customerAddressUpdate.userErrors[0]?.message;
+  const { metafieldsSet } = await customerQuery(SET_METAFIELDS, {
+    metafields: [{ ownerId: customer.id, namespace: "custom", key: "mobile", type: "single_line_text_field", value: phone }],
+  });
+  let error = metafieldsSet.userErrors[0]?.message;
+  // Keep the courier's number on the default address in step, when there is one.
+  if (!error && customer.defaultAddress) {
+    const d = await customerQuery(UPDATE_PHONE, { addressId: customer.defaultAddress.id, address: { phoneNumber: phone } });
+    error = d.customerAddressUpdate.userErrors[0]?.message;
+  }
   redirect(error ? `/profile?phone=1&error=${encodeURIComponent(error)}` : "/profile?saved=1");
 }
 
 export default async function Profile({ searchParams }) {
   const { saved, error, edit, phone } = await searchParams;
   const { customer: c } = await customerQuery(PROFILE);
-  const mobile = c.defaultAddress?.phoneNumber || c.phoneNumber?.phoneNumber || "";
+  const mobile = c.metafield?.value || c.defaultAddress?.phoneNumber || c.phoneNumber?.phoneNumber || "";
   return (
     <Shell active="/profile">
       <div className="card panel">
@@ -43,20 +49,20 @@ export default async function Profile({ searchParams }) {
           </form>
         </section>
         <section>
-          <div className="title"><h2>Email Address</h2><a href={EMAIL_URL}>Change</a></div>
+          <div className="title"><h2>Email Address</h2><a href={EMAIL_URL} target="_blank" rel="noopener">Change</a></div>
           <div className="fields"><input aria-label="Email" readOnly value={c.emailAddress?.emailAddress || "Not added"} /></div>
-          <p className="hint">Email change opens Shopify&apos;s secure page. A code is sent to the new email to confirm it.</p>
+          <p className="hint">Change opens Shopify&apos;s secure page in a new tab. Enter the new email there and confirm the code sent to it, then refresh this page.</p>
         </section>
         <section>
           <div className="title">
             <h2>Mobile Number</h2>
-            {!c.defaultAddress ? <a href="/addresses">Add address</a> : phone ? <a href="/profile">Cancel</a> : <a href="/profile?phone=1">Edit</a>}
+            {phone ? <a href="/profile">Cancel</a> : <a href="/profile?phone=1">{mobile ? "Edit" : "Add"}</a>}
           </div>
           <form action={savePhone} className="fields">
             <input name="phone" type="tel" inputMode="tel" aria-label="Mobile number" placeholder="10-digit mobile number" key={phone ? "edit" : "view"} defaultValue={mobile || (phone ? "" : "Not added")} readOnly={!phone} required />
             {phone && <button className="btn solid">Save</button>}
           </form>
-          <p className="hint">This is the delivery number on your default address.</p>
+          <p className="hint">We use this number to contact you about your orders.</p>
         </section>
       </div>
     </Shell>
